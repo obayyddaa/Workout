@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جدول التمارين</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface2: #1c1c1c;
+      --border: #242424;
+      --text: #f0f0f0;
+      --muted: #888;
+      --dim: #444;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* HEADER */
+    .header {
+      padding: 40px 20px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-eyebrow {
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--dim);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .header-title {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1.1;
+    }
+    .header-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+
+    /* DAY TABS */
+    .tabs-wrapper {
+      overflow-x: auto;
+      padding: 16px 16px 0;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .tabs-wrapper::-webkit-scrollbar { display: none; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      width: max-content;
+    }
+    .tab {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--dim);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      min-width: 78px;
+      user-select: none;
+    }
+    .tab.active {
+      border-color: var(--day-color);
+      background: color-mix(in srgb, var(--day-color) 12%, transparent);
+      color: var(--day-accent);
+    }
+    .tab-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+    .tab-day {
+      font-size: 11px;
+      margin-top: 2px;
+      opacity: 0.6;
+    }
+
+    /* CONTENT */
+    .content {
+      padding: 20px 16px;
+    }
+
+    /* DAY CARD */
+    .day-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 14px;
+      border-right: 4px solid var(--day-color);
+      position: relative;
+      overflow: hidden;
+    }
+    .day-card-bg {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      font-size: 90px;
+      opacity: 0.04;
+      font-weight: 900;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+    .day-eyebrow {
+      font-size: 10px;
+      letter-spacing: 3px;
+      font-weight: 800;
+      color: var(--day-color);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .day-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+    .day-muscles {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .day-note {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--day-accent);
+      background: color-mix(in srgb, var(--day-color) 15%, transparent);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    /* REST */
+    .rest-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 50px 20px;
+      text-align: center;
+      color: var(--dim);
+      margin-bottom: 14px;
+    }
+    .rest-icon { font-size: 42px; margin-bottom: 12px; }
+    .rest-title { font-size: 18px; font-weight: 700; color: #555; }
+    .rest-sub { font-size: 12px; margin-top: 6px; color: #333; }
+
+    /* EXERCISES */
+    .exercises { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .exercise-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .ex-num {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--day-color);
+      background: color-mix(in srgb, var(--day-color) 15%, transparent);
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .ex-info { flex: 1; min-width: 0; }
+    .ex-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .ex-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .ex-sets {
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .ex-sets-num {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--day-accent);
+      line-height: 1;
+    }
+    .ex-sets-reps {
+      font-size: 10px;
+      color: var(--dim);
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    /* SECTION LABEL */
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--dim);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    /* TIPS */
+    .tips { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+    .tip {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #666;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      line-height: 1.5;
+    }
+    .tip-dash { color: #333; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+    /* WEEKLY BAR */
+    .week-bar {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 14px 12px;
+      display: flex;
+      gap: 4px;
+    }
+    .week-dot-wrap {
+      flex: 1;
+      text-align: center;
+      cursor: pointer;
+      padding: 8px 4px;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+    .week-dot-wrap.active {
+      background: color-mix(in srgb, var(--day-color) 18%, transparent);
+    }
+    .week-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin: 0 auto 5px;
+    }
+    .week-lbl {
+      font-size: 8px;
+      color: var(--dim);
+      letter-spacing: 0.3px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Weekly Split · 5 Days</div>
+  <div class="header-title">جدول التمارين</div>
+  <div class="header-sub">Recomp · Progressive Overload · 2 Sets · 6–9 Reps</div>
+</div>
+
+<div class="tabs-wrapper">
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+const days = [
+  {
+    id: 0,
+    day: "السبت",
+    label: "PUSH",
+    color: "#E84B2E",
+    accent: "#ff6b4a",
+    icon: "↑",
+    muscles: "صدر · كتف جانبي · تراي",
+    exercises: [
+      { name: "Incline Smith Press", sets: "2×", reps: "6–9", note: "أبر تشيست — تمرين الأساس" },
+      { name: "Flat Bench Machine", sets: "2×", reps: "6–9", note: "وسط الصدر" },
+      { name: "Cable Fly — Mid & Low", sets: "2×", reps: "6–9", note: "تجميع وسط وسفلي بالكيبل" },
+      { name: "Side Lateral — Dumbbell", sets: "2×", reps: "6–9", note: "كتف جانبي" },
+      { name: "Side Lateral — Cable Single", sets: "2×", reps: "6–9", note: "كيبل سنقل هاند، contraction أقوى" },
+      { name: "Single Hand Pushdown 45°", sets: "2×", reps: "6–9", note: "تراي — عضلة مساعدة، تمرين واحد يكفي" },
+    ],
+  },
+  {
+    id: 1,
+    day: "الأحد",
+    label: "PULL",
+    color: "#2E6BE8",
+    accent: "#5c9aff",
+    icon: "↓",
+    muscles: "ظهر · كتف خلفي · باي",
+    exercises: [
+      { name: "Lat Pulldown", sets: "2×", reps: "6–9", note: "قبضة مستوى الكتاف — عرض الظهر" },
+      { name: "T-Bar Row", sets: "2×", reps: "6–9", note: "سماكة الظهر" },
+      { name: "Machine Row Single Hand", sets: "2×", reps: "6–9", note: "تركيز أعلى على كل جهة" },
+      { name: "Rear Delt Cable", sets: "2×", reps: "6–9", note: "كتف خلفي + ابر باك" },
+      { name: "Dumbbell Curl / Preacher", sets: "2×", reps: "6–9", note: "باي — السترابس بتخففه بس ما بتلغيه" },
+    ],
+  },
+  {
+    id: 2,
+    day: "الاثنين",
+    label: "OFF",
+    color: "#444",
+    accent: "#666",
+    icon: "◯",
+    muscles: "راحة تامة",
+    isRest: true,
+  },
+  {
+    id: 3,
+    day: "الثلاثاء",
+    label: "LEGS",
+    color: "#27AE60",
+    accent: "#3ddc84",
+    icon: "⬇",
+    muscles: "كواد · هامسترنق · أداكتورز · كالفز",
+    exercises: [
+      { name: "Hack Squat", sets: "2×", reps: "6–9", note: "أساس الكواد" },
+      { name: "Leg Extension", sets: "2×", reps: "6–9", note: "عزل الكواد" },
+      { name: "Leg Curl", sets: "2×", reps: "6–9", note: "هامسترنق" },
+      { name: "Adductors", sets: "2×", reps: "6–9", note: "داخل الفخذ" },
+      { name: "Calves", sets: "2×", reps: "6–9", note: "كالفز" },
+    ],
+  },
+  {
+    id: 4,
+    day: "الأربعاء",
+    label: "UPPER",
+    color: "#9B27AE",
+    accent: "#cc55e8",
+    icon: "✦",
+    muscles: "صدر · ظهر · كتف جانبي · كتف أمامي",
+    note: "أبر محسن — تمارين مختلفة عن Push/Pull",
+    exercises: [
+      { name: "Flat Bench Machine", sets: "2×", reps: "6–9", note: "صدر — زاوية مختلفة عن الإنكلاين" },
+      { name: "Cable Fly — Low to High", sets: "2×", reps: "6–9", note: "صدر علوي بالكيبل" },
+      { name: "Straight Arm Pushdown", sets: "2×", reps: "6–9", note: "ظهر — lower lats، عزل ممتاز" },
+      { name: "Machine Row — Wide Grip", sets: "2×", reps: "6–9", note: "ظهر — سماكة، قبضة مختلفة عن Pull" },
+      { name: "Side Lateral — Cable Single", sets: "2×", reps: "6–9", note: "كتف جانبي دروب سيت" },
+      { name: "Front Raise — Single DB", sets: "2×", reps: "10–12", note: "كتف أمامي — تمرين واحد خفيف" },
+    ],
+  },
+  {
+    id: 5,
+    day: "الخميس",
+    label: "ARMS",
+    color: "#E8A22E",
+    accent: "#f5c242",
+    icon: "💪",
+    muscles: "تراي · باي · سواعد",
+    exercises: [
+      { name: "Pushdown EZ Bar", sets: "2×", reps: "6–9", note: "تراي — الرأس الطويل" },
+      { name: "Single Hand Pushdown 45°", sets: "2×", reps: "6–9", note: "تراي — عزل بزاوية مختلفة" },
+      { name: "JM Press Smith", sets: "2×", reps: "6–9", note: "تراي — الرأس الداخلي والخارجي" },
+      { name: "Dumbbell Curl / Preacher", sets: "2×", reps: "6–9", note: "باي — الرأس الطويل" },
+      { name: "Hammer Curl — Rope", sets: "2×", reps: "6–9", note: "باي — الرأس القصير + براكياليس" },
+      { name: "Bayesian Curl Single", sets: "2×", reps: "6–9", note: "باي — stretch position ممتاز" },
+    ],
+  },
+  {
+    id: 6,
+    day: "الجمعة",
+    label: "OFF",
+    color: "#444",
+    accent: "#666",
+    icon: "◯",
+    muscles: "راحة تامة",
+    isRest: true,
+  },
+];
+
+const tips = [
+  "الجولة الأولى بأعلى وزن، الثانية بخفيف عشان تحافظ على العدات",
+  "كل تمرين ثابت — التقدم بالوزن والعدات، مو بتغيير التمرين",
+  "كل ٦–٨ أسابيع قيّم تمرين واحد فقط إذا حسيت بـ plateau",
+  "الديفيسيت الخفيف مع بروتين عالي = recomp ذكي",
+  "السواعد يوم بعد يوم — راقب التعب وخفف إذا حسيت بإجهاد",
+];
+
+let active = 0;
+
+function render() {
+  const d = days[active];
+
+  // CSS vars
+  document.documentElement.style.setProperty('--day-color', d.color);
+  document.documentElement.style.setProperty('--day-accent', d.accent);
+
+  // Tabs
+  document.getElementById('tabs').innerHTML = days.map((day, i) => `
+    <div class="tab ${i === active ? 'active' : ''}"
+         style="--day-color:${day.color};--day-accent:${day.accent}"
+         onclick="setDay(${i})">
+      <div class="tab-label">${day.label}</div>
+      <div class="tab-day">${day.day}</div>
+    </div>
+  `).join('');
+
+  // Content
+  let html = '';
+
+  // Day card
+  html += `
+    <div class="day-card">
+      <div class="day-card-bg">${d.label}</div>
+      <div class="day-eyebrow">${d.day}</div>
+      <div class="day-title">${d.label}</div>
+      <div class="day-muscles">${d.muscles}</div>
+      ${d.note ? `<div class="day-note">${d.note}</div>` : ''}
+    </div>
+  `;
+
+  if (d.isRest) {
+    html += `
+      <div class="rest-card">
+        <div class="rest-icon">◯</div>
+        <div class="rest-title">راحة تامة</div>
+        <div class="rest-sub">النمو بيصير بالراحة، مو بالجيم</div>
+      </div>
+    `;
+  } else {
+    html += `<div class="exercises">`;
+    d.exercises.forEach((ex, i) => {
+      html += `
+        <div class="exercise-card">
+          <div class="ex-num">${String(i + 1).padStart(2, '0')}</div>
+          <div class="ex-info">
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-note">${ex.note}</div>
+          </div>
+          <div class="ex-sets">
+            <div class="ex-sets-num">${ex.sets}</div>
+            <div class="ex-sets-reps">${ex.reps}</div>
+          </div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  }
+
+  // Tips
+  html += `<div class="section-label">مبادئ الجدول</div>`;
+  html += `<div class="tips">`;
+  tips.forEach(t => {
+    html += `<div class="tip"><span class="tip-dash">—</span><span>${t}</span></div>`;
+  });
+  html += `</div>`;
+
+  // Week overview
+  html += `<div class="section-label">نظرة الأسبوع</div>`;
+  html += `<div class="week-bar">`;
+  days.forEach((day, i) => {
+    html += `
+      <div class="week-dot-wrap ${i === active ? 'active' : ''}"
+           style="--day-color:${day.color}"
+           onclick="setDay(${i})">
+        <div class="week-dot" style="background:${day.isRest ? '#2a2a2a' : day.color}"></div>
+        <div class="week-lbl">${day.label}</div>
+      </div>
+    `;
+  });
+  html += `</div>`;
+
+  document.getElementById('content').innerHTML = html;
+
+  // Scroll active tab into view
+  const tabs = document.querySelectorAll('.tab');
+  if (tabs[active]) {
+    tabs[active].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+}
+
+function setDay(i) {
+  active = i;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+render();
+</script>
+</body>
+</html>
